@@ -1,0 +1,11 @@
+services:
+  local-llm:
+    build:
+      dockerfile: docker/llama/Dockerfile.vulkan
+    image: local-llm-starter:vulkan
+    devices:
+      - /dev/dri:/dev/dri
+    security_opt:
+      - seccomp=unconfined
+    environment:
+      LLAMA_NGL: ${LLAMA_NGL:-999}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>local-llm-starter</title>
+  <link rel="stylesheet" href="/static/style.css?v=5">
+</head>
+<body>
+  <header>
+    <h1>local-llm-starter</h1>
+    <span id="status" class="status">Loading…</span>
+    <a id="runtime-link" class="runtime-link" href="/runtime" hidden>Open Runtime</a>
+  </header>
+
+  <main class="playground-main">
+    <div id="error-banner" class="error-banner" hidden></div>
+    <div id="gpu-warning" class="warning-banner" hidden></div>
+    <p class="hint" id="models-dir-hint"></p>
+
+    <div id="agent-container" class="agent-container" aria-label="Agent setup columns"></div>
+
+    <div class="form-actions">
+      <button type="button" id="save-btn" class="btn secondary">Save</button>
+      <button type="button" id="run-btn" class="btn primary">Run in Docker</button>
+    </div>
+  </main>
+
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>

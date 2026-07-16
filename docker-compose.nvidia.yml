@@ -1,0 +1,8 @@
+services:
+  local-llm:
+    build:
+      dockerfile: docker/llama/Dockerfile.cuda
+    image: local-llm-starter:cuda
+    gpus: all
+    environment:
+      LLAMA_NGL: ${LLAMA_NGL:-999}

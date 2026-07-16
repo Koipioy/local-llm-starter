@@ -1,0 +1,34 @@
+services:
+  local-llm:
+    build:
+      context: .
+      dockerfile: docker/llama/Dockerfile
+    image: local-llm-starter:cpu
+    ports:
+      - "${LLAMA_PORT:-8080}:8080"
+    volumes:
+      - "${MODELS_DIR:-${HOME}/models}:/models:ro"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LLAMA_PORT: "8080"
+      LLAMA_MODELS_ROOT: /models
+      LLAMA_MODEL: ${LLAMA_MODEL:-}
+      LLAMA_CTX_SIZE: ${LLAMA_CTX_SIZE:-}
+      LLAMA_BATCH_SIZE: ${LLAMA_BATCH_SIZE:-}
+      LLAMA_NGL: ${LLAMA_NGL:-0}
+      LLAMA_NP: ${LLAMA_NP:-1}
+      LLAMA_SPEC_TYPE: ${LLAMA_SPEC_TYPE:-0}
+      LLAMA_SPEC_DRAFT_N_MAX: ${LLAMA_SPEC_DRAFT_N_MAX:-1}
+      LLAMA_MODEL_DRAFT: ${LLAMA_MODEL_DRAFT:-}
+      LLAMA_MMPROJ: ${LLAMA_MMPROJ:-}
+      LLAMA_VISION: ${LLAMA_VISION:-0}
+      LLAMA_MAX_TOKENS: ${LLAMA_MAX_TOKENS:-6000}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s

@@ -1,0 +1,29 @@
+{
+  "agents": [
+    {
+      "id": "agent-1",
+      "label": "Main model",
+      "draft": {
+        "main_model": "your-model.gguf",
+        "main_mmproj": "",
+        "gpu_backend": "auto",
+        "build_mode": "rebuild",
+        "LLAMA_PORT": "8080",
+        "LLAMA_CTX_SIZE": "",
+        "LLAMA_NGL": "",
+        "LLAMA_NP": "1",
+        "LLAMA_SPEC_TYPE": "0"
+      }
+    },
+    {
+      "id": "agent-2",
+      "label": "Second model",
+      "draft": {
+        "main_model": "other-model.gguf",
+        "gpu_backend": "auto",
+        "build_mode": "rebuild",
+        "LLAMA_PORT": "8081"
+      }
+    }
+  ]
+}

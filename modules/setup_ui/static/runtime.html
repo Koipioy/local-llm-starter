@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherControl - Model Inspector &amp; Chat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&family=Geist:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-fixed-variant": "#005236",
+            "on-background": "#dae2fd",
+            "tertiary": "#4edea3",
+            "secondary-container": "#0566d9",
+            "on-primary": "#003640",
+            "primary": "#4cd7f6",
+            "secondary": "#adc6ff",
+            "on-secondary": "#002e6a",
+            "on-surface": "#dae2fd",
+            "error": "#ffb4ab",
+            "surface-container-low": "#131b2e",
+            "surface": "#0b1326",
+            "surface-container-highest": "#2d3449",
+            "background": "#0b1326",
+            "surface-container": "#171f33",
+            "surface-container-high": "#222a3d",
+            "surface-container-lowest": "#060e20",
+            "outline": "#869397",
+            "on-surface-variant": "#bcc9cd",
+            "outline-variant": "#3d494c",
+          },
+          borderRadius: { DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem" },
+          spacing: { md: "16px", gutter: "16px", xs: "4px", sm: "8px", xl: "32px", lg: "24px" },
+          fontFamily: {
+            "code-sm": ["Geist", "monospace"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "label-caps": ["Geist", "monospace"],
+          },
+          fontSize: {
+            "code-sm": ["13px", { lineHeight: "1.5", fontWeight: "400" }],
+            "headline-sm": ["20px", { lineHeight: "1.4", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+            "label-caps": ["11px", { lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600" }],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/static/runtime.css?v=11">
+</head>
+<body class="bg-background text-on-background font-body-md overflow-hidden h-screen flex">
+  <aside class="fixed left-0 top-0 h-screen w-20 z-40 bg-surface-container border-r border-outline-variant/50 flex flex-col py-lg items-center">
+    <div class="px-gutter mb-xl">
+      <div class="flex flex-col items-center gap-4 mb-xl">
+        <div class="w-10 h-10 bg-primary/20 rounded flex items-center justify-center border border-primary/40">
+          <span class="material-symbols-outlined text-primary">hub</span>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 w-full">
+      <a class="bg-primary/10 text-primary border-l-2 border-primary py-4 w-full flex justify-center" href="/runtime" title="Models">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">model_training</span>
+      </a>
+      <a class="text-on-surface-variant py-4 w-full flex justify-center hover:bg-surface-container-high hover:text-on-surface transition-all" href="#" title="Prompts">
+        <span class="material-symbols-outlined">terminal</span>
+      </a>
+      <a class="text-on-surface-variant py-4 w-full flex justify-center hover:bg-surface-container-high hover:text-on-surface transition-all" href="#" title="Telemetry">
+        <span class="material-symbols-outlined">monitoring</span>
+      </a>
+      <a class="text-on-surface-variant py-4 w-full flex justify-center hover:bg-surface-container-high hover:text-on-surface transition-all" href="#" title="History">
+        <span class="material-symbols-outlined">history</span>
+      </a>
+    </nav>
+    <div class="px-gutter mt-auto pt-lg w-full flex flex-col items-center">
+      <button type="button" id="add-thread-btn" class="w-12 h-12 rounded bg-primary text-on-primary flex items-center justify-center mb-md hover:opacity-90 active:scale-90 transition-all neon-glow" title="Add stream">
+        <span class="material-symbols-outlined">add</span>
+      </button>
+      <nav class="space-y-1 border-t border-outline-variant/30 pt-4 w-full">
+        <a class="text-on-surface-variant py-4 w-full flex justify-center hover:bg-surface-container-high hover:text-on-surface transition-all" href="#" title="Support">
+          <span class="material-symbols-outlined">help</span>
+        </a>
+        <a class="text-on-surface-variant py-4 w-full flex justify-center hover:bg-surface-container-high hover:text-on-surface transition-all" href="/" title="Setup">
+          <span class="material-symbols-outlined">description</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="ml-20 flex-1 flex flex-col h-screen min-w-0 overflow-hidden relative bg-surface-container-lowest">
+    <header class="fixed top-0 right-0 left-20 z-50 bg-surface/40 backdrop-blur-md border-b border-outline-variant/30 h-16 flex justify-between items-center px-gutter">
+      <div class="flex items-center gap-md">
+        <div class="font-headline-sm text-headline-sm font-bold tracking-tight text-primary">AetherControl</div>
+        <div class="hidden md:flex items-center bg-surface-container-low border border-outline-variant/30 rounded px-3 py-1.5 w-64">
+          <span class="material-symbols-outlined text-on-surface-variant text-sm mr-2">search</span>
+          <input class="bg-transparent border-none focus:ring-0 text-body-md w-full placeholder:text-on-surface-variant/40" placeholder="Search parameters..." type="text">
+        </div>
+      </div>
+      <div class="flex items-center gap-md">
+        <nav class="hidden lg:flex items-center gap-lg mr-md">
+          <a class="text-primary font-bold border-b-2 border-primary pb-1 font-body-md" href="#">Inspector</a>
+          <a class="text-on-surface-variant font-medium hover:text-primary transition-colors font-body-md" href="#">Optimize</a>
+          <a class="text-on-surface-variant font-medium hover:text-primary transition-colors font-body-md" href="/">Setup</a>
+        </nav>
+        <div id="runtime-status-pill" class="hidden items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+          <span id="runtime-status-text" class="font-label-caps text-label-caps text-tertiary uppercase text-xs">Active</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="runtime-workspace flex flex-1 pt-16 h-full min-h-0 min-w-0 overflow-hidden">
+      <section id="streams-panel" class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden h-full border-r border-outline-variant/30">
+        <div id="thread-container" class="flex-1 flex overflow-x-auto overflow-y-hidden min-h-0 gap-md p-md items-stretch scroll-smooth custom-scrollbar bg-surface-container-lowest/50"></div>
+        <div id="broadcast-bar" class="p-lg bg-surface-container border-t border-outline-variant/30 shrink-0">
+          <div class="max-w-6xl mx-auto flex items-center gap-md">
+            <div class="flex flex-col gap-1 items-center justify-center px-md text-primary shrink-0">
+              <span class="material-symbols-outlined">podcasts</span>
+              <span class="font-label-caps text-[9px] uppercase tracking-tighter">Broadcast</span>
+            </div>
+            <div class="flex-1 relative">
+              <textarea id="broadcast-input" class="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-lg py-md focus:border-primary focus:ring-1 focus:ring-primary/20 text-body-md font-body-md resize-none transition-all placeholder:text-on-surface-variant/40 custom-scrollbar" placeholder="Broadcast command to all active streams..." rows="1"></textarea>
+              <div class="absolute right-4 bottom-3 flex items-center gap-sm">
+                <button type="button" id="broadcast-btn" class="material-symbols-outlined text-primary hover:scale-110 transition-transform" title="Broadcast to all streams">send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="telemetry-panel" class="w-[360px] min-w-[360px] h-full min-h-0 flex flex-col bg-surface-container-low custom-scrollbar overflow-y-auto shrink-0">
+        <div id="metrics-banner" class="hidden p-2 mx-md mt-md bg-error/10 border border-error/30 rounded text-[10px] text-error font-code-sm">
+          <span id="metrics-banner-text">Global metrics unavailable — re-run model to enable --metrics.</span>
+          <button type="button" id="metrics-banner-dismiss" class="float-right text-on-surface-variant hover:text-primary">✕</button>
+        </div>
+
+        <div class="p-md border-b border-outline-variant/30">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <h2 id="stat-model-name" class="font-headline-sm text-headline-sm text-on-surface truncate">—</h2>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+                <span class="font-label-caps text-label-caps text-tertiary uppercase">Active</span>
+              </div>
+            </div>
+            <p id="stat-model-id" class="text-xs text-on-surface-variant/60 font-code-sm truncate">ID: —</p>
+          </div>
+        </div>
+
+        <div class="p-md border-b border-outline-variant/30">
+          <h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-sm">Model Definition</h3>
+          <div class="space-y-1 font-code-sm text-[11px]">
+            <div class="flex justify-between gap-2" data-stat-tip="path"><span class="text-on-surface-variant/60 shrink-0">Path</span><span id="stat-path" class="text-primary truncate text-right">—</span></div>
+            <div class="flex justify-between" data-stat-tip="params"><span class="text-on-surface-variant/60">Params</span><span id="stat-params" class="text-on-surface">—</span></div>
+            <div class="flex justify-between" data-stat-tip="size"><span class="text-on-surface-variant/60">Size</span><span id="stat-size" class="text-on-surface">—</span></div>
+            <div class="flex justify-between" data-stat-tip="ctx-current"><span class="text-on-surface-variant/60">Context (Current)</span><span id="stat-ctx" class="text-on-surface">—</span></div>
+            <div class="flex justify-between" data-stat-tip="ctx-train"><span class="text-on-surface-variant/60">Context (Train)</span><span id="stat-ctx-train" class="text-on-surface">—</span></div>
+            <div class="flex justify-between" data-stat-tip="total-slots"><span class="text-on-surface-variant/60">Total Slots</span><span id="stat-total-slots" class="text-on-surface">—</span></div>
+          </div>
+        </div>
+
+        <div class="p-md border-b border-outline-variant/30">
+          <h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-sm flex items-center justify-between">
+            Global Orchestration
+            <span class="material-symbols-outlined text-xs animate-pulse">settings_input_component</span>
+          </h3>
+          <div class="space-y-md">
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between text-xs items-center" data-stat-tip="slot-util">
+                <span class="text-on-surface-variant">Slot Utilization</span>
+                <span id="stat-slot-util" class="text-primary">—</span>
+              </div>
+              <div class="h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+                <div id="stat-slot-util-bar" class="h-full bg-primary transition-all" style="width:0%"></div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-outline-variant/20">
+                <div class="flex justify-between text-[10px] mb-1">
+                  <span class="text-on-surface-variant/60" data-stat-tip="slot-p95">p95: <span id="stat-slot-p95">—</span></span>
+                  <span class="text-on-surface-variant/60" data-stat-tip="slot-peak">Peak: <span id="stat-slot-peak">—</span></span>
+                </div>
+                <div class="h-12 w-full bg-surface-container-lowest/50 rounded relative overflow-hidden">
+                  <svg id="sparkline-slot-util" class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 40"></svg>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between text-xs items-center" data-stat-tip="queue-pressure">
+                <span class="text-on-surface-variant">Queue Pressure</span>
+                <span id="stat-queue-pressure" class="text-secondary">—</span>
+              </div>
+              <div class="h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+                <div id="stat-queue-bar" class="h-full bg-secondary transition-all" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-2">
+              <div class="bg-surface-container-highest/40 p-2 rounded text-center" data-stat-tip="processing">
+                <p class="text-[9px] text-on-surface-variant/60 uppercase">Processing</p>
+                <p id="stat-processing" class="text-sm font-bold text-primary">—</p>
+              </div>
+              <div class="bg-surface-container-highest/40 p-2 rounded text-center" data-stat-tip="deferred">
+                <p class="text-[9px] text-on-surface-variant/60 uppercase">Deferred</p>
+                <p id="stat-deferred" class="text-sm font-bold text-error">—</p>
+              </div>
+              <div class="bg-surface-container-highest/40 p-2 rounded text-center" data-stat-tip="sleeping">
+                <p class="text-[9px] text-on-surface-variant/60 uppercase">Sleeping</p>
+                <p id="stat-sleeping" class="text-sm font-bold text-on-surface-variant/40">—</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 font-code-sm text-[10px] mt-2 border-t border-outline-variant/20 pt-2">
+              <div class="flex justify-between" data-stat-tip="busy-slots"><span class="text-on-surface-variant/40">Busy Slots/Dec</span><span id="stat-busy-slots" class="text-on-surface">—</span></div>
+              <div class="flex justify-between" data-stat-tip="batching-eff"><span class="text-on-surface-variant/40">Batching Eff.</span><span id="stat-batching-eff" class="text-tertiary">—</span></div>
+              <div class="flex justify-between" data-stat-tip="decode-total"><span class="text-on-surface-variant/40">Decode Total</span><span id="stat-decode-total" class="text-on-surface">—</span></div>
+              <div class="flex justify-between" data-stat-tip="tokens-max"><span class="text-on-surface-variant/40">Tokens Max</span><span id="stat-tokens-max" class="text-on-surface">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-md border-b border-outline-variant/30">
+          <h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-sm flex items-center justify-between">
+            Request Timings
+            <span class="material-symbols-outlined text-xs text-primary animate-pulse">bolt</span>
+          </h3>
+          <div class="space-y-3">
+            <div class="bg-surface-container-highest/40 p-2 rounded border border-primary/20">
+              <div class="flex justify-between items-end mb-2">
+                <div class="flex flex-col" data-stat-tip="prompt-vel">
+                  <p class="text-[10px] text-on-surface-variant/60">Prompt Velocity</p>
+                  <p id="stat-prompt-vel" class="text-xs font-bold text-primary">—</p>
+                </div>
+                <div id="viz-prompt-bars" class="flex gap-0.5 h-4 items-end text-primary"></div>
+              </div>
+              <div class="h-12 w-full bg-surface-container-lowest/30 rounded relative overflow-hidden mb-2">
+                <svg id="sparkline-prompt" class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 40"></svg>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[9px] text-on-surface-variant/60">
+                <div class="flex justify-between" data-stat-tip="prompt-total"><span>Total:</span><span id="stat-prompt-total" class="text-on-surface">—</span></div>
+                <div class="flex justify-between" data-stat-tip="prompt-lat"><span>Latency:</span><span id="stat-prompt-lat" class="text-on-surface">—</span></div>
+              </div>
+            </div>
+            <div class="bg-surface-container-highest/40 p-2 rounded border border-outline-variant/10">
+              <div class="flex justify-between items-end mb-2">
+                <div class="flex flex-col" data-stat-tip="gen-vel">
+                  <p class="text-[10px] text-on-surface-variant/60">Predicted Velocity</p>
+                  <p id="stat-gen-vel" class="text-xs font-bold text-tertiary">—</p>
+                </div>
+                <div id="viz-gen-bars" class="flex gap-0.5 h-4 items-end text-tertiary"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[9px] text-on-surface-variant/60">
+                <div class="flex justify-between" data-stat-tip="gen-total"><span>Total:</span><span id="stat-gen-total" class="text-on-surface">—</span></div>
+                <div class="flex justify-between" data-stat-tip="gen-lat"><span>Latency:</span><span id="stat-gen-lat" class="text-on-surface">—</span></div>
+              </div>
+            </div>
+            <div class="bg-surface-container-highest/40 p-2 rounded">
+              <div class="flex justify-between items-center mb-1" data-stat-tip="cache-reuse">
+                <span class="text-[10px] text-on-surface-variant/60 uppercase">Cache Reuse Ratio</span>
+                <span id="stat-cache-reuse" class="text-[10px] text-tertiary font-bold">—</span>
+              </div>
+              <div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+                <div id="stat-cache-bar" class="h-full bg-tertiary transition-all" style="width:0%"></div>
+              </div>
+              <div class="flex justify-between text-[9px] text-on-surface-variant/60 mt-1">
+                <span data-stat-tip="tokens-used">Tokens Used: <span id="stat-context-used" class="text-on-surface">—</span></span>
+                <span data-stat-tip="total-req-tokens">Total Req Tokens: <span id="stat-total-req-tokens" class="text-on-surface">—</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-md flex-1">
+          <h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-sm flex items-center justify-between">
+            Slot Performance
+            <span class="text-[10px] lowercase text-on-surface-variant/40">Real-time</span>
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[10px] text-left border-collapse">
+              <thead class="text-on-surface-variant/40 border-b border-outline-variant/20">
+                <tr>
+                  <th class="pb-1 pr-2" data-stat-tip="slot-id-task">ID/Task</th>
+                  <th class="pb-1 px-2" data-stat-tip="slot-dec-rem">Dec/Rem</th>
+                  <th class="pb-1 px-2" data-stat-tip="slot-state">State</th>
+                  <th class="pb-1 pl-2 text-right" data-stat-tip="slot-params">Params</th>
+                </tr>
+              </thead>
+              <tbody id="slot-table-body" class="text-on-surface-variant align-top">
+                <tr><td colspan="4" class="py-2 text-on-surface-variant/40">No slots</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="request-detail-row" class="hidden mt-2 p-2 bg-surface-container-lowest/40 rounded border border-outline-variant/10">
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[8px] text-on-surface-variant/60 uppercase">
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-cache-n">Cache_n: <span id="req-cache-n" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-prompt-n">Prompt_n: <span id="req-prompt-n" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-pred-n">Pred_n: <span id="req-pred-n" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-p-per-s">P-per-s: <span id="req-p-per-s" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-g-per-s">G-per-s: <span id="req-g-per-s" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-cached-pct">Cached: <span id="req-cached-pct" class="text-on-surface">—</span></span>
+              <span class="border-r border-outline-variant/30 pr-2" data-stat-tip="req-stop-type">Stop: <span id="req-stop-type" class="text-on-surface">—</span></span>
+              <span data-stat-tip="req-truncated">Trun: <span id="req-truncated" class="text-on-surface">—</span></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="absolute inset-0 pointer-events-none opacity-5 mix-blend-screen overflow-hidden">
+      <div class="absolute inset-0" style="background-image:radial-gradient(#4cd7f6 0.5px,transparent 0.5px);background-size:24px 24px"></div>
+    </div>
+  </main>
+
+  <div id="stat-tooltip" class="stat-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+
+  <script src="/static/runtime.js?v=10"></script>
+</body>
+</html>
